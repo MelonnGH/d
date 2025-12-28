@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ABW‑Style Timeline — 3 Random Years → 2025 (No Repeats, 2 Choices)</title>
+<style>
+  :root{--bg:#0b0f14;--text:#e6eaf2;--muted:#9aa4b2;--yellow:#f6e05e;--pink:#ff6ea8;--line:rgba(255,255,255,.10);--btn:rgba(255,255,255,.06);}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--text);}
+  header{position:sticky;top:0;z-index:10;background:rgba(11,15,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 16px 10px;}
+  h1{margin:0;font-size:18px;letter-spacing:.2px}
+  .sub{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.35}
+  .wrap{max-width:1020px;margin:0 auto;padding:14px 16px 26px}
+  .toprow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .pill{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13px;}
+  .btn{border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--text);padding:9px 11px;font-size:13px;cursor:pointer;}
+  .btn:hover{background:rgba(255,255,255,.09)}
+  .grid{display:grid;gap:14px}
+  @media(min-width:980px){.grid{grid-template-columns:1.25fr .75fr;align-items:start;}}
+  .card{border:1px solid var(--line);background:rgba(15,22,35,.85);border-radius:14px;padding:12px;}
+  .card h2{margin:0 0 8px;font-size:15px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+  .swatch{display:inline-flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:3px}
+  .dot.yellow{background:var(--yellow)} .dot.pink{background:var(--pink)}
+  ul{margin:0;padding-left:18px} li{margin:10px 0 12px}
+  .eventTitle{font-weight:850;letter-spacing:.1px;text-decoration:none;cursor:pointer;}
+  .eventTitle.yellow{color:var(--yellow)} .eventTitle.pink{color:var(--pink)}
+  .eventMeta{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.45;white-space:pre-wrap}
+  .hr{height:1px;background:var(--line);margin:10px 0}
+  .note{color:var(--muted);font-size:12px;line-height:1.35}
+  .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 8px;margin-left:6px;font-size:11px;color:var(--muted);background:rgba(255,255,255,.04)}
+  .k{font-size:12px;color:var(--muted);line-height:1.35}
+  .modalBack{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;padding:18px;z-index:100;}
+  .modal{width:min(860px,100%);background:rgba(15,22,35,.98);border:1px solid var(--line);border-radius:16px;overflow:hidden;}
+  .modalHead{padding:12px 14px;border-bottom:1px solid var(--line)}
+  .modalHead .t{font-weight:900}
+  .modalHead .m{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.45;white-space:pre-wrap}
+  .modalBody{padding:12px 14px;display:grid;gap:10px}
+  .choice{width:100%;text-align:left;border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;}
+  .choice:hover{background:rgba(255,255,255,.08)}
+  .choice .ct{font-weight:800} .choice .cs{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.35}
+  .modalFoot{padding:12px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>ABW‑Style Timeline — 3 Random Years → 2025</h1>
+  <div class="sub">
+    Starts with <strong>three random years</strong>. Tap an event to rewrite it; the future regenerates with ripple effects.
+    <span style="color:var(--yellow);font-weight:800">Yellow</span> = modifiable · <span style="color:var(--pink);font-weight:800">Pink</span> = you changed it.
+    Choices hide their effects.
+  </div>
+  <div class="toprow">
+    <span class="pill">Karma: <strong id="karma">0</strong></span>
+    <button class="btn" onclick="startOver()">New uchrony (new start years)</button>
+    <button class="btn" onclick="revealMore()">Continue history</button>
+    <button class="btn" onclick="exportSave()">Export save</button>
+  </div>
+</header>
+
+<div class="wrap grid">
+  <section class="card">
+    <h2>Timeline <span class="tag" id="startYearsTag"></span></h2>
+    <div class="legend">
+      <span class="swatch"><span class="dot yellow"></span>modifiable</span>
+      <span class="swatch"><span class="dot pink"></span>changed</span>
+      <span class="swatch"><span class="dot" style="background:rgba(255,255,255,.35)"></span>hidden</span>
+    </div>
+    <div class="hr"></div>
+    <ul id="timeline"></ul>
+    <div class="hr"></div>
+    <div class="note">
+      Fixes: (1) No repeated anchored events (e.g., “Napoleon…” won’t show twice), (2) every event has exactly <strong>two</strong> choices, with simpler wording.
+    </div>
+  </section>
+
+  <aside class="card">
+    <h2>2025 End Card</h2>
+    <div class="note" id="endcard">As the chain reaches 2025, you’ll get a world summary.</div>
+    <div class="hr"></div>
+    <div class="k">Hidden engine: peace / tech / health / climate / freedom / inequality + flags that bias future anchors.</div>
+  </aside>
+</div>
+
+<div class="modalBack" id="modalBack" onclick="if(event.target.id==='modalBack') closeModal()">
+  <div class="modal">
+    <div class="modalHead">
+      <div class="t" id="modalTitle">Event</div>
+      <div class="m" id="modalDesc">Choose a modification (effects hidden).</div>
+    </div>
+    <div class="modalBody" id="modalChoices"></div>
+    <div class="modalFoot">
+      <button class="btn" onclick="closeModal()">Close</button>
+      <div class="note">Choosing an option regenerates everything after this date.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* PRNG */
+function xmur3(str){for(var i=0,h=1779033703^str.length;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return (h^h>>>16)>>>0;}}
+function sfc32(a,b,c,d){return function(){a|=0;b|=0;c|=0;d|=0;var t=(a+b|0)+d|0;d=d+1|0;a=b^b>>>9;b=c+(c<<3)|0;c=(c<<21|c>>>11);c=c+t|0;return (t>>>0)/4294967296;}}
+function makeRng(seedStr){const seed=xmur3(seedStr);return sfc32(seed(),seed(),seed(),seed());}
+const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+function formatYear(y){ return y<0 ? `${Math.abs(y)} BCE` : `${y} CE`; }
+function randHex(n=16){ const a=new Uint8Array(n/2); crypto.getRandomValues(a); return [...a].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+
+/* Storage */
+function defaultGame(){return{runSeed:randHex(16),karma:0,stats:{peace:50,tech:45,health:42,climate:50,freedom:42,inequality:58},flags:{},posDecisions:[],chain:[],revealedCount:3,startYears:null};}
+function saveGame(){localStorage.setItem("abw_freeflow_v9",JSON.stringify(game));}
+function loadGame(){try{const raw=localStorage.getItem("abw_freeflow_v9");return raw?JSON.parse(raw):null;}catch{return null;}}
+let game=loadGame()||defaultGame();
+
+/* Helpers */
+function opt(title, sub, karma, delta, flagsOn=[], flagsOff=[]){return{title,sub,karma,delta,flagsOn,flagsOff};}
+function ev(year,title,desc,options,kind="real",tags=[]){return{year,title,desc,options,kind,tags,chosen:null};}
+function pick(arr,rng){return arr[Math.floor(rng()*arr.length)];}
+
+/* Anchors DB — every anchor has exactly 2 choices now */
+const ANCHORS=[
+  ev(-15000,"Late Ice Age: coastal lifeways expand",
+`Sea levels are lower; coastlines sit far beyond today’s shores. People learn tides, winds, and migrations.
+Small inventions—cordage, nets, storage—turn survival into planning.`,[
+    opt("Share knowledge","Groups trade routes + tools.",+1,{peace:+4,health:+2},["ALLIANCE"]),
+    opt("Defend territory","More raids and feuds.",-1,{peace:-6,inequality:+2},["RAIDING"])
+  ],"real",["paleo"]),
+  ev(-10500,"Neolithic shift: early agriculture accelerates",
+`Warming stabilizes seasons. Communities begin managing plants and animals.
+Farming can be a miracle—or a hierarchy if surpluses become private weapons.`,[
+    opt("Common granaries","Surplus is shared protection.",+1,{inequality:-6,health:+3,peace:+2},["AGRICULTURE","COMMONS"]),
+    opt("Elite control","Stores become power.",-1,{inequality:+10,freedom:-3},["AGRICULTURE","ELITES"])
+  ],"real",["neolithic"]),
+  ev(-3200,"Writing and accounting appear in early states",
+`Marks on clay become power: taxes, law, contracts, and memory.
+Who controls records can control reality.`,[
+    opt("Teach literacy","Knowledge spreads beyond elites.",+1,{freedom:+7,tech:+6,inequality:-2},["WRITING","OPEN_KNOWLEDGE"]),
+    opt("Restrict literacy","Records stay behind gates.",-1,{freedom:-6,inequality:+5},["WRITING","ELITES"])
+  ],"real",["bronze"]),
+  ev(-1200,"Bronze Age collapse ripples across regions",
+`Trade routes snap. Palaces burn. Refugees move; old certainties fail.
+Collapse becomes reorganization: new tools, new politics.`,[
+    opt("Help refugees","Food corridors + compacts.",+1,{peace:+6,inequality:-2,health:+2},["REFUGEE_POLICY"]),
+    opt("Militarize borders","Control now, chaos later.",-1,{peace:-6,inequality:+3},["MILITARIZATION"])
+  ],"real",["bronze"]),
+  ev(-336,"Alexander the Great begins his campaigns",
+`In a decade, Alexander topples Persia and stretches power across continents.
+The hinge is what follows conquest: integration or extraction.`,[
+    opt("Integrate the empire","Local autonomy + roads.",+1,{peace:+3,tech:+3,freedom:+2},["EMPIRE","INTEGRATION"]),
+    opt("Extract by force","Wealth up, rebellions too.",-1,{peace:-6,inequality:+4},["EMPIRE","EXTRACTION"])
+  ],"real",["classical","figure"]),
+  ev(-44,"Julius Caesar is assassinated in Rome",
+`Assassination rarely restores old rules. The fight becomes legitimacy:
+shared power—or whoever wins the war.`,[
+    opt("Reform the Republic","Courts + land reform.",+1,{freedom:+6,inequality:-3,peace:+1},["REPUBLIC"]),
+    opt("Empire takes over","Order rises, rights fall.",-1,{freedom:-4,peace:+3},["EMPIRE"])
+  ],"real",["classical","figure"]),
+  ev(476,"Western Roman Empire falls",
+`“Fall” is messy: bureaucracy shrinks, coin circulation changes, local powers rise.
+Some regions stabilize; others become armed and volatile.`,[
+    opt("Keep Roman law","Courts + councils continue.",+1,{peace:+3,freedom:+2},["RULE_OF_LAW"]),
+    opt("Fragment into warlords","Feuds replace rules.",-1,{peace:-6,inequality:+3},["FEUDALIZATION"])
+  ],"real",["late_antique"]),
+  ev(1347,"Black Death arrives in Europe",
+`Plague doesn’t just kill—it changes bargaining power. Labor is scarce; wages rise; old hierarchies wobble.
+But panic can also harden cruelty and scapegoating.`,[
+    opt("Public health + honesty","Quarantine + trust.",+1,{health:+10,peace:+2},["PLAGUE","PUBLIC_HEALTH"]),
+    opt("Blame + repression","Violence and fear spread.",-1,{health:-6,peace:-3,freedom:-3},["PLAGUE","REPRESSION"])
+  ],"real",["late_medieval"]),
+  ev(1450,"Gutenberg’s press spreads",
+`Cheap printed words move faster than armies. Printing can fuel science and rights—
+or fanatic propaganda.`,[
+    opt("Protect printing","Literacy boom.",+1,{freedom:+10,tech:+3},["PRINT","OPEN_KNOWLEDGE"]),
+    opt("Censor printing","Control rises; ideas slow.",-1,{freedom:-6,tech:-1},["PRINT","CENSORSHIP"])
+  ],"real",["early_modern"]),
+  ev(1492,"Christopher Columbus sails west",
+`A voyage becomes a hinge: disease, enslavement, extraction, and collapse—and transformation—of societies.`,[
+    opt("Rights + limits","Less conquest, more rules.",+1,{health:+4,inequality:-3,peace:+1},["MARITIME","COLONIAL","RIGHTS"]),
+    opt("Conquest + extraction","Fast wealth, long violence.",-1,{inequality:+10,freedom:-4,peace:-3},["MARITIME","COLONIAL","EXTRACTION"])
+  ],"real",["figure","early_modern"]),
+  ev(1804,"Napoleon crowns himself Emperor",
+`Order after chaos. Law modernizes—while empire fights empire.
+A generation learns politics through war.`,[
+    opt("Reform, limit wars","Law first, conquest less.",+1,{freedom:+3,tech:+2,peace:+1},["CODE","STATE_CAPACITY"]),
+    opt("Conquer Europe","Total war politics spread.",-1,{peace:-8},["TOTAL_WAR"])
+  ],"real",["industrial","figure"]),
+  ev(1914,"World War I begins",
+`Sarajevo is a spark in a room full of gas: alliances, arms races, fear.
+The legacy is borders, ideology, trauma—and total mobilization.`,[
+    opt("Arbitration works","Crisis becomes diplomacy.",+1,{peace:+12,freedom:+1},["DIPLOMACY"]),
+    opt("Total war","Stalemate and radicalization.",-1,{peace:-10,health:-2},["TOTAL_WAR"])
+  ],"real",["world_wars"]),
+  ev(1962,"Cuban Missile Crisis peaks (JFK / Khrushchev)",
+`Thirteen days of incomplete information and pride. A single misread radar ping could rewrite everything.`,[
+    opt("Quiet deal","De-escalate without humiliation.",+1,{peace:+10},["NUCLEAR","ARMS_CONTROL"]),
+    opt("Clash at sea","Escalation risks wider war.",-1,{peace:-12},["NUCLEAR","WAR"])
+  ],"real",["postwar","figure"]),
+  ev(1969,"Apollo 11: humans walk on the Moon",
+`A Saturn V lifts more than hardware—it lifts imagination. Space becomes science, prestige, or militarized frontier.`,[
+    opt("Fund science long-term","Tech compounds fast.",+1,{tech:+10},["SPACE","SCIENCE"]),
+    opt("Militarize space","Fast gains, higher risk.",-1,{peace:-3,tech:+6},["SPACE","MILITARY"])
+  ],"real",["postwar"]),
+  ev(2008,"Global financial crisis hits",
+`When finance collapses, it’s homes, jobs, and dignity. Reforms decide if the system feels like a contract—or a casino.`,[
+    opt("Regulate + safety nets","Trust recovers.",+1,{inequality:-6,peace:+2},["REGULATION","WELFARE"]),
+    opt("Austerity + bailouts","Backlash grows.",-1,{inequality:+6,peace:-2},["AUSTERITY","POPULISM"])
+  ],"real",["modern"]),
+  ev(2020,"COVID‑19 pandemic spreads globally",
+`A biological event becomes a social one: logistics, vaccines, misinformation, trust.
+Institutions show whether they can move fast without breaking legitimacy.`,[
+    opt("Coordinate + communicate","Fewer deaths, more trust.",+1,{health:+12,peace:+2},["PANDEMIC","PUBLIC_HEALTH"]),
+    opt("Fracture + misinformation","More variants, more anger.",-1,{health:-8,peace:-3},["PANDEMIC","MISINFO"])
+  ],"real",["modern"]),
+  ev(2025,"The World You Shaped",
+`End card: the headline of your world is not one event—it’s accumulated feedback loops.`,[
+    opt("(End card)","(No change)",0,{},[],[])
+  ],"real",["end"])
+];
+
+const ANCHORS_BY_YEAR=new Map();
+for(const a of ANCHORS){ if(!ANCHORS_BY_YEAR.has(a.year)) ANCHORS_BY_YEAR.set(a.year,[]); ANCHORS_BY_YEAR.get(a.year).push(a); }
+
+/* Procedural connective tissue — ALWAYS 2 choices */
+function archetypeFor(year,rng){
+  const e = (year<0?"ancient":year<1500?"medieval":year<1900?"modernizing":"modern");
+  const pool={ancient:["migration","law","trade","epidemic","war","religion","discovery"],medieval:["trade","plague","charter","schism","invention","war","dynasty"],modernizing:["revolution","industry","empire","labor","science","finance","war"],modern:["tech","democracy","finance","pandemic","climate","war","culture"]};
+  return pick(pool[e],rng);
+}
+function makeProcedural(year,rng){
+  const a=archetypeFor(year,rng);
+  const titles={
+    war:["A border war flares up","A decisive battle shifts power","Conscription changes society"],
+    plague:["Quarantine becomes law","Plague returns in waves","Fear turns violent"],
+    revolution:["A revolt spreads","A constitution is demanded","A regime falls"],
+    tech:["A new network spreads","A computing leap changes work","New tools reshape media"],
+    climate:["A drought reshapes policy","A climate pact is signed","Energy shifts accelerate"],
+    finance:["A banking panic spreads","Regulation is debated","Debt sparks unrest"],
+    trade:["A port becomes a hub","A trade league forms","A currency stabilizes markets"],
+    law:["Courts gain power","A legal code spreads","A census changes taxes"],
+    migration:["Refugees reshape politics","A new corridor opens","Borders harden"],
+    religion:["A reform movement spreads","Tolerance is tested","A split hardens"],
+    discovery:["Navigation improves fast","An archive is founded","A breakthrough spreads"],
+    democracy:["Voting expands","A reform coalition wins","Propaganda evolves"],
+    pandemic:["A new wave hits","Healthcare reshapes","Vaccine diplomacy grows"],
+    culture:["A new media format changes politics","A youth movement grows","A censorship fight spreads"],
+    industry:["Rail expands","Factories reorganize labor","Cities boom"],
+    empire:["A colony rebels","An empire tightens control","Navies expand"],
+    labor:["Unions bargain","Child labor is restricted","A strike becomes a movement"],
+    science:["A science society forms","Schools expand","A medical theory changes care"],
+    dynasty:["A succession crisis erupts","An alliance stabilizes a realm","A usurper claims power"],
+    schism:["A split becomes permanent","Tolerance is negotiated","Censorship backfires"],
+    invention:["Gunpowder tactics evolve","Timekeeping reshapes logistics","Mapmaking leaps"]
+  };
+  const openers=[
+    "It starts as a local problem—then spreads through trade, rumor, and imitation.",
+    "The headline hides the mechanism: incentives shift, and millions make different choices.",
+    "People argue about values, but institutions decide who benefits and who pays.",
+    "It’s remembered as a moment; consequences arrive as a decade."
+  ];
+  const title=pick(titles[a]||["A turning point occurs"],rng);
+  const desc=pick(openers,rng)+"\n\nGenerated connective tissue that reacts to earlier choices.";
+
+  const optionsByType={
+    war:[
+      opt("Make a deal","Stability over pride.",+1,{peace:+5},["DIPLOMACY"]),
+      opt("Push for victory","Higher risk, bigger swings.",-1,{peace:-6},["TOTAL_WAR"])
+    ],
+    plague:[
+      opt("Public health response","Quarantine + clean water.",+1,{health:+6,peace:+1},["PUBLIC_HEALTH"]),
+      opt("Repress and blame","Control rises; trust falls.",-1,{freedom:-3,peace:-2,health:-2},["REPRESSION"])
+    ],
+    revolution:[
+      opt("Reform early","Concessions calm anger.",+1,{freedom:+3,peace:+2},["REFORM"]),
+      opt("Crack down","Order now, backlash later.",-1,{freedom:-4,peace:-2},["REPRESSION"])
+    ],
+    tech:[
+      opt("Keep it open","More spread, less lock-in.",+1,{tech:+4,freedom:+2},["OPEN_KNOWLEDGE"]),
+      opt("Let it centralize","Convenient, more control.",-1,{freedom:-3,inequality:+2,tech:+2},["PLATFORMS"])
+    ],
+    climate:[
+      opt("Act early","Adapt + clean energy.",+1,{climate:+5,peace:+1},["CLIMATE_ACTION"]),
+      opt("Delay","Short-term gain, long cost.",-1,{climate:-6,peace:-1},["CLIMATE_DELAY"])
+    ],
+    finance:[
+      opt("Regulate","Stabilize + protect people.",+1,{peace:+1,inequality:-2},["REGULATION"]),
+      opt("Austerity","Budgets first, pain spreads.",-1,{inequality:+3,peace:-1},["AUSTERITY"])
+    ]
+  };
+  const options=optionsByType[a]||[
+    opt("Share the gains","Build trust and rules.",+1,{freedom:+2,inequality:-2,peace:+1},["INSTITUTIONS"]),
+    opt("Let elites win","Inequality grows.",-1,{inequality:+3,freedom:-1},["ELITES"])
+  ];
+  return ev(year,title,desc,options,"invented",[a]);
+}
+
+/* Ripple */
+function applyDelta(delta){for(const [k,v] of Object.entries(delta||{})){game.stats[k]=clamp((game.stats[k]??50)+v,0,100);}}
+function flagsOnOff(flagsOn, flagsOff){for(const f of (flagsOn||[])) game.flags[f]=true; for(const f of (flagsOff||[])) delete game.flags[f];}
+function anchorAffinity(anchor){
+  let w=1.0; const s=game.stats; const tags=new Set(anchor.tags||[]);
+  if(anchor.title.includes("Columbus")) w*= (game.flags.MARITIME?1.25:1.0);
+  if(anchor.title.includes("press")) w*= (game.flags.PRINT?1.2:1.0);
+  if(anchor.title.includes("Missile")) w*= (game.flags.NUCLEAR?1.25:1.0);
+  if(tags.has("world_wars")) w*= (s.peace<45?1.2:0.9);
+  if(tags.has("industrial")) w*= (s.inequality>65?1.1:0.95);
+  return Math.max(0.2,w);
+}
+function cloneEvent(e){return ev(e.year,e.title,e.desc,e.options,e.kind,e.tags);}
+
+/* Prevent repeats: track used anchor keys (title+canonical year) */
+function anchorKey(a){ 
+  // title is main; include original year when available (avoids collisions if ever needed)
+  return `${a.title}@@${(a.tags||[]).includes("end")?2025:(a.year)}`;
+}
+function pickAnchorNear(year,rng,usedYears,usedAnchorKeys){
+  const tol=(year<0?40:year<1800?22:7);
+  const candidates=ANCHORS
+    .filter(a=>Math.abs(a.year-year)<=tol && !usedYears.has(year) && !usedAnchorKeys.has(anchorKey(a)))
+    .map(a=>({a,w:anchorAffinity(a)}));
+  if(!candidates.length) return null;
+  const total=candidates.reduce((s,x)=>s+x.w,0);
+  let r=rng()*total;
+  for(const c of candidates){r-=c.w; if(r<=0) return cloneEvent(c.a);}
+  return cloneEvent(candidates[candidates.length-1].a);
+}
+
+/* Year stepping */
+function eraBucket(y){if(y<-10500)return"paleo";if(y<-3500)return"neolithic";if(y<-1200)return"bronze";if(y<200)return"classical";if(y<700)return"late_antique";if(y<1200)return"medieval";if(y<1492)return"late_medieval";if(y<1760)return"early_modern";if(y<1914)return"industrial";if(y<1946)return"world_wars";if(y<2000)return"postwar";return"modern";}
+function yearJump(y,rng){
+  const e=eraBucket(y);
+  if(e==="paleo")return Math.floor(550+rng()*1700);
+  if(e==="neolithic")return Math.floor(260+rng()*820);
+  if(e==="bronze")return Math.floor(170+rng()*560);
+  if(e==="classical")return Math.floor(85+rng()*280);
+  if(e==="late_antique")return Math.floor(35+rng()*150);
+  if(e==="medieval")return Math.floor(22+rng()*120);
+  if(e==="late_medieval")return Math.floor(12+rng()*75);
+  if(e==="early_modern")return Math.floor(8+rng()*62);
+  if(e==="industrial")return Math.floor(5+rng()*30);
+  if(e==="world_wars")return Math.floor(1+rng()*8);
+  if(e==="postwar")return Math.floor(2+rng()*14);
+  return Math.floor(1+rng()*7);
+}
+
+/* Start years */
+function chooseStartYears(seed){
+  const rng=makeRng("startYears|"+seed);
+  const pool=[-15000,-10500,-3200,-1200,-336,-44,476,1347,1450,1492,1804,1914,1962,1969,2008,2020];
+  const picked=new Set(); while(picked.size<3){picked.add(pool[Math.floor(rng()*pool.length)]);}
+  return [...picked].sort((a,b)=>a-b);
+}
+
+/* Build */
+function seedString(){const d=(game.posDecisions||[]).map(x=>`${x.pos}:${x.choiceIndex}`).join("|"); return "abw_v9|seed="+game.runSeed+"|dec="+d;}
+function rebuild(){
+  const rng=makeRng(seedString());
+  game.karma=0; game.stats={peace:50,tech:45,health:42,climate:50,freedom:42,inequality:58}; game.flags={};
+
+  if(!game.startYears||game.startYears.length!==3) game.startYears=chooseStartYears(game.runSeed);
+
+  const usedYears=new Set();
+  const usedAnchorKeys=new Set();
+  const chain=[];
+
+  // Start with 3 anchors (no repeats by key)
+  for(const y of game.startYears){
+    let node = ANCHORS_BY_YEAR.get(y)?.[0];
+    node = node ? cloneEvent(node) : makeProcedural(y,rng);
+    // ensure unique year
+    if(usedYears.has(node.year)){
+      let bump=1; while(usedYears.has(node.year+bump)) bump++;
+      node.year += bump;
+    }
+    // ensure unique anchor key if it's an anchor
+    if(node.kind==="real"){
+      const k=anchorKey(node);
+      if(usedAnchorKeys.has(k)){
+        // fallback to procedural if duplicate anchor
+        node = makeProcedural(node.year, rng);
+      }else{
+        usedAnchorKeys.add(k);
+      }
+    }
+
+    usedYears.add(node.year);
+    chain.push(node);
+  }
+
+  let year=chain[chain.length-1].year; let safety=0;
+  while(year<2025 && safety++<620){
+    let next=year+yearJump(year,rng); if(next>2025) next=2025;
+
+    // unique year
+    if(usedYears.has(next)){
+      let bump=1; while(usedYears.has(next+bump) && next+bump<=2025) bump++;
+      next=Math.min(2025,next+bump);
+    }
+
+    let node=null;
+    if(next===2025){
+      node = cloneEvent(ANCHORS_BY_YEAR.get(2025)[0]);
+    }else{
+      node = pickAnchorNear(next,rng,usedYears,usedAnchorKeys) || makeProcedural(next,rng);
+    }
+
+    node.year = next; // keep the simulated year
+    // If this node is an anchor and already used, swap to procedural to prevent repeats.
+    if(node.kind==="real"){
+      const k=anchorKey(node);
+      if(usedAnchorKeys.has(k) && node.year!==2025){
+        node = makeProcedural(next, rng);
+        node.year = next;
+      }else{
+        usedAnchorKeys.add(k);
+      }
+    }
+
+    usedYears.add(node.year);
+    chain.push(node);
+    year=node.year;
+    if(year===2025) break;
+  }
+
+  // apply decisions (ripple)
+  for(let pos=0; pos<chain.length; pos++){
+    const pd=(game.posDecisions||[]).find(x=>x.pos===pos);
+    if(pd){
+      chain[pos].chosen=pd.choiceIndex;
+      const o=chain[pos].options[pd.choiceIndex];
+      game.karma += (o.karma||0);
+      applyDelta(o.delta||{});
+      flagsOnOff(o.flagsOn||[], o.flagsOff||[]);
+    }
+  }
+
+  game.chain=chain;
+  game.revealedCount=clamp(game.revealedCount||3,3,chain.length);
+  saveGame(); renderAll();
+}
+
+/* End card */
+function endCardText(){
+  const s=game.stats;
+  const score=(s.peace+s.health+s.climate+s.freedom+s.tech+(100-s.inequality))/6;
+  const vibe=score>=80?"A high‑trust, high‑capacity world."
+    :score>=64?"A mostly stable world with stress points."
+    :score>=48?"An uneven world with frequent shocks."
+    :"A brittle world: fragmentation and emergencies.";
+  const bullets=[];
+  if(s.peace>=65) bullets.push("Wars are rarer; diplomacy works.");
+  if(s.peace<=40) bullets.push("Conflict stays chronic.");
+  if(s.freedom>=65) bullets.push("Rights hold under pressure.");
+  if(s.freedom<=35) bullets.push("Control and surveillance expand.");
+  if(s.health>=65) bullets.push("Health systems are strong.");
+  if(s.health<=40) bullets.push("Health shocks hit hard.");
+  if(s.climate>=65) bullets.push("Climate action reduces chaos.");
+  if(s.climate<=40) bullets.push("Climate shocks drive stress.");
+  const flags=Object.keys(game.flags).slice(0,8);
+  const flagLine=flags.length?`<br/><br/>Flags: <strong>${flags.join(", ")}</strong>`:"";
+  return `<strong>${vibe}</strong><br/><br/>Karma: <strong>${game.karma}</strong><br/><br/>• ${bullets.slice(0,4).join("<br/>• ")}${flagLine}`;
+}
+
+/* Render */
+const elKarma=document.getElementById("karma");
+const elTimeline=document.getElementById("timeline");
+const elEnd=document.getElementById("endcard");
+const elStartTag=document.getElementById("startYearsTag");
+const modalBack=document.getElementById("modalBack");
+const modalTitle=document.getElementById("modalTitle");
+const modalDesc=document.getElementById("modalDesc");
+const modalChoices=document.getElementById("modalChoices");
+
+function renderTimeline(){
+  elTimeline.innerHTML="";
+  const count=Math.min(game.revealedCount||3,(game.chain||[]).length);
+  for(let pos=0; pos<count; pos++){
+    const e=game.chain[pos];
+    const editable=!(e.year===2025 && e.options.length===1);
+    const changed=editable && e.options.length>1 && e.chosen!==null;
+    const cls=changed?"pink":"yellow";
+
+    const li=document.createElement("li");
+    const a=document.createElement("a");
+    a.className=`eventTitle ${cls}`;
+    a.href="javascript:void(0)";
+    a.textContent=`${formatYear(e.year)} — ${e.title}`;
+    a.onclick=()=>openEvent(pos);
+
+    const meta=document.createElement("div");
+    meta.className="eventMeta";
+    meta.textContent=e.desc + (e.kind==="invented" ? "\n\n(generated)" : "");
+
+    const mod=document.createElement("div");
+    mod.className="eventMeta";
+    mod.style.marginTop="6px";
+    mod.innerHTML=`<span style="opacity:.85">[POSSIBLE MODIFICATION]</span>` + (changed?` · <span style="color:var(--pink);font-weight:800">changed</span>`:"");
+
+    li.appendChild(a); li.appendChild(meta); li.appendChild(mod);
+    elTimeline.appendChild(li);
+  }
+  if(count < (game.chain||[]).length){
+    const li=document.createElement("li");
+    li.innerHTML=`<div class="eventMeta">… history continues (${(game.chain.length-count)} more hidden). Tap <strong>Continue history</strong>.</div>`;
+    elTimeline.appendChild(li);
+  }
+}
+function renderAll(){
+  elKarma.textContent=game.karma;
+  if(game.startYears && game.startYears.length===3) elStartTag.textContent=`Start: ${game.startYears.map(formatYear).join(" · ")}`;
+  renderTimeline();
+  elEnd.innerHTML=endCardText();
+}
+
+/* Modal */
+function openEvent(pos){
+  const e=game.chain[pos]; if(!e) return;
+  if(e.year===2025 && e.options.length===1){
+    modalTitle.textContent=`${formatYear(e.year)} — ${e.title}`;
+    modalDesc.textContent="This is the end card. Change earlier events to rewrite it.";
+    modalChoices.innerHTML=""; modalBack.style.display="flex"; return;
+  }
+  modalTitle.textContent=`${formatYear(e.year)} — ${e.title}`;
+  modalDesc.textContent=e.desc + "\n\nChoose one (effects hidden):";
+  modalChoices.innerHTML="";
+  e.options.slice(0,2).forEach((o,idx)=>{
+    const b=document.createElement("button");
+    b.className="choice";
+    b.innerHTML=`<div class="ct">${o.title}</div><div class="cs">${o.sub||""}</div>`;
+    b.onclick=()=>chooseModification(pos,idx);
+    modalChoices.appendChild(b);
+  });
+  modalBack.style.display="flex";
+}
+function closeModal(){modalBack.style.display="none";}
+function chooseModification(pos,idx){
+  const kept=(game.posDecisions||[]).filter(d=>d.pos<=pos);
+  const ex=kept.find(d=>d.pos===pos);
+  if(ex) ex.choiceIndex=idx; else kept.push({pos,choiceIndex:idx});
+  game.posDecisions=kept.sort((a,b)=>a.pos-b.pos);
+  game.revealedCount=Math.max(game.revealedCount||3,pos+10);
+  rebuild(); closeModal();
+}
+
+/* Controls */
+function startOver(){
+  if(confirm("Start a NEW uchrony? This generates new start years and wipes changes.")){
+    game=defaultGame(); saveGame(); rebuild(); window.scrollTo({top:0,behavior:"smooth"});
+  }
+}
+function revealMore(){game.revealedCount=Math.min((game.chain||[]).length,(game.revealedCount||3)+10); saveGame(); renderAll();}
+function exportSave(){
+  const data={runSeed:game.runSeed,startYears:game.startYears,karma:game.karma,revealedCount:game.revealedCount,decisionsByPosition:game.posDecisions||[],timelineSnapshot:(game.chain||[]).map(e=>({year:e.year,title:e.title,chosen:e.chosen,kind:e.kind}))};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download="abw_no_repeats_2choices_save.json";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+/* Init */
+(function(){ if(!game.chain || !game.chain.length){ rebuild(); } else { if(!game.startYears||game.startYears.length!==3){game.startYears=chooseStartYears(game.runSeed); saveGame();} renderAll(); } })();
+</script>
+</body>
+</html>
